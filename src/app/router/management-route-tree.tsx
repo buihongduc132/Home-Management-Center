@@ -50,6 +50,10 @@ const LogsWorkbenchPage = lazyRouteComponent(
   () => import('@/features/logs/logs-workbench-page'),
   'LogsWorkbenchPage',
 )
+const OAuthLoginPage = lazyRouteComponent(
+  () => import('@/features/oauth/oauth-login-page'),
+  'OAuthLoginPage',
+)
 const PluginsWorkbenchPage = lazyRouteComponent(
   () => import('@/features/plugins/plugins-workbench-page'),
   'PluginsWorkbenchPage',
@@ -304,6 +308,34 @@ const systemNodesRoute = createRoute({
   component: SystemNodesWorkbenchPage,
 })
 
+const adminOauthRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/oauth',
+  validateSearch: (search: Record<string, unknown>) => ({
+    provider:
+      typeof search.provider === 'string' && search.provider.trim()
+        ? search.provider.trim()
+        : undefined,
+  }),
+  loader: () => import('@/features/oauth/oauth-login-page'),
+  component: ManagementOauthPage,
+})
+
+function ManagementOauthPage() {
+  const search = adminOauthRoute.useSearch()
+  return (
+    <Suspense fallback={<RoutePending />}>
+      <OAuthLoginPage initialProvider={search.provider} />
+    </Suspense>
+  )
+}
+
+const oauthRedirectRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/oauth',
+  component: () => <Navigate to="/admin/oauth" search={{ provider: undefined }} replace />,
+})
+
 export const managementRouteTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
@@ -318,6 +350,8 @@ export const managementRouteTree = rootRoute.addChildren([
   billingRoute,
   configRoute,
   pluginsRoute,
+  adminOauthRoute,
+  oauthRedirectRoute,
   usageRoute,
   sessionsRoute,
   requestEventsRoute,
