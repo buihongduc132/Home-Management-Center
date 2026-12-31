@@ -31,6 +31,7 @@ const domGlobals = {
   HTMLElement: browser.HTMLElement,
   Element: browser.Element,
   Node: browser.Node,
+  NodeFilter: browser.NodeFilter,
   MutationObserver: browser.MutationObserver,
   ResizeObserver: browser.ResizeObserver,
   IntersectionObserver: browser.IntersectionObserver,

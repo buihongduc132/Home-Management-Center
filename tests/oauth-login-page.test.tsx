@@ -186,8 +186,8 @@ describe('Standalone OAuth Login Page (#/admin/oauth)', () => {
     })
 
     // Resolve initial workbench queries (credentials snapshot + plugin OAuth providers).
-    const authFilesReq = takeRequest('/auth-files', 'get')
-    await resolveJson(authFilesReq, { files: [] })
+    const credentialsReq = takeRequest('/credentials', 'get')
+    await resolveJson(credentialsReq, { total: 0, items: [] })
     const pluginsReq = takeRequest('/plugins', 'get')
     await resolveJson(pluginsReq, {
       plugins: [
