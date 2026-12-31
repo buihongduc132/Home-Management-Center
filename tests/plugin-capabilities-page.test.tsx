@@ -16,7 +16,6 @@ import { createInstance } from 'i18next'
 import { type Root, createRoot } from 'react-dom/client'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 
-import { TooltipProvider } from '@/components/ui/tooltip'
 import type { PluginStoreEntry } from '@/lib/api/management/plugin-store'
 import { en } from '@/lib/i18n/locales/en'
 import { useCapabilityStore } from '@/stores/capability-store'
@@ -198,6 +197,7 @@ describe('Plugin Capabilities & Detail Sheet Extraction (#/admin/plugins)', () =
   })
 
   test('PluginDetailSheet renders capability badges, /admin/oauth link when supportsOAuth=true, /v8 Quota Probe calling queryPluginQuota, and /v0 deprecation note', async () => {
+    const { TooltipProvider } = await import('@/components/ui/tooltip')
     const sheetModulePath = '@/features/plugins/plugin-detail-sheet'
     const { PluginDetailSheet } = (await import(sheetModulePath)) as {
       PluginDetailSheet: React.ComponentType<{
