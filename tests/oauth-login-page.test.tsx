@@ -164,6 +164,16 @@ describe('Standalone OAuth Login Page (#/admin/oauth)', () => {
     const redirectOAuthRoute = (await import('@/routes/oauth')) as { Route?: unknown }
     expect(adminOAuthRoute.Route).toBeDefined()
     expect(redirectOAuthRoute.Route).toBeDefined()
+
+    const { managementRouteTree } = await import('@/app/router/management-route-tree')
+    const childPaths = Object.values(
+      (managementRouteTree.children ?? {}) as Record<
+        string,
+        { path?: string; options?: { path?: string } }
+      >,
+    ).map((route) => route.path ?? route.options?.path)
+    expect(childPaths).toContain('/admin/oauth')
+    expect(childPaths).toContain('/oauth')
   })
 
   test('OAuthLoginPage renders providers, starts OAuth and displays Auth URL, then cancels via DELETE /oauth/session', async () => {
