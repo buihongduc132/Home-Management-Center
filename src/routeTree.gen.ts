@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as OauthRouteImport } from './routes/oauth'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UserWorkspaceRouteImport } from './routes/user.workspace'
@@ -26,6 +27,7 @@ import { Route as AdminRequestEventsRouteImport } from './routes/admin.request-e
 import { Route as AdminQuotaRouteImport } from './routes/admin.quota'
 import { Route as AdminProvidersRouteImport } from './routes/admin.providers'
 import { Route as AdminPluginsRouteImport } from './routes/admin.plugins'
+import { Route as AdminOauthRouteImport } from './routes/admin.oauth'
 import { Route as AdminLogsRouteImport } from './routes/admin.logs'
 import { Route as AdminDiagnosticsRouteImport } from './routes/admin.diagnostics'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
@@ -36,6 +38,11 @@ import { Route as AdminBillingRouteImport } from './routes/admin.billing'
 import { Route as AdminAccessKeysRouteImport } from './routes/admin.access-keys'
 import { Route as AdminSessionsSessionIdRouteImport } from './routes/admin.sessions.$sessionId'
 
+const OauthRoute = OauthRouteImport.update({
+  id: '/oauth',
+  path: '/oauth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -121,6 +128,11 @@ const AdminPluginsRoute = AdminPluginsRouteImport.update({
   path: '/admin/plugins',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminOauthRoute = AdminOauthRouteImport.update({
+  id: '/admin/oauth',
+  path: '/admin/oauth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminLogsRoute = AdminLogsRouteImport.update({
   id: '/admin/logs',
   path: '/admin/logs',
@@ -170,6 +182,7 @@ const AdminSessionsSessionIdRoute = AdminSessionsSessionIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/oauth': typeof OauthRoute
   '/admin/access-keys': typeof AdminAccessKeysRoute
   '/admin/billing': typeof AdminBillingRoute
   '/admin/config': typeof AdminConfigRoute
@@ -178,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
   '/admin/logs': typeof AdminLogsRoute
+  '/admin/oauth': typeof AdminOauthRoute
   '/admin/plugins': typeof AdminPluginsRoute
   '/admin/providers': typeof AdminProvidersRoute
   '/admin/quota': typeof AdminQuotaRoute
@@ -198,6 +212,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/oauth': typeof OauthRoute
   '/admin/access-keys': typeof AdminAccessKeysRoute
   '/admin/billing': typeof AdminBillingRoute
   '/admin/config': typeof AdminConfigRoute
@@ -206,6 +221,7 @@ export interface FileRoutesByTo {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
   '/admin/logs': typeof AdminLogsRoute
+  '/admin/oauth': typeof AdminOauthRoute
   '/admin/plugins': typeof AdminPluginsRoute
   '/admin/providers': typeof AdminProvidersRoute
   '/admin/quota': typeof AdminQuotaRoute
@@ -227,6 +243,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/oauth': typeof OauthRoute
   '/admin/access-keys': typeof AdminAccessKeysRoute
   '/admin/billing': typeof AdminBillingRoute
   '/admin/config': typeof AdminConfigRoute
@@ -235,6 +252,7 @@ export interface FileRoutesById {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/diagnostics': typeof AdminDiagnosticsRoute
   '/admin/logs': typeof AdminLogsRoute
+  '/admin/oauth': typeof AdminOauthRoute
   '/admin/plugins': typeof AdminPluginsRoute
   '/admin/providers': typeof AdminProvidersRoute
   '/admin/quota': typeof AdminQuotaRoute
@@ -257,6 +275,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/oauth'
     | '/admin/access-keys'
     | '/admin/billing'
     | '/admin/config'
@@ -265,6 +284,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin/diagnostics'
     | '/admin/logs'
+    | '/admin/oauth'
     | '/admin/plugins'
     | '/admin/providers'
     | '/admin/quota'
@@ -285,6 +305,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/oauth'
     | '/admin/access-keys'
     | '/admin/billing'
     | '/admin/config'
@@ -293,6 +314,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin/diagnostics'
     | '/admin/logs'
+    | '/admin/oauth'
     | '/admin/plugins'
     | '/admin/providers'
     | '/admin/quota'
@@ -313,6 +335,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/login'
+    | '/oauth'
     | '/admin/access-keys'
     | '/admin/billing'
     | '/admin/config'
@@ -321,6 +344,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin/diagnostics'
     | '/admin/logs'
+    | '/admin/oauth'
     | '/admin/plugins'
     | '/admin/providers'
     | '/admin/quota'
@@ -342,6 +366,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
+  OauthRoute: typeof OauthRoute
   AdminAccessKeysRoute: typeof AdminAccessKeysRoute
   AdminBillingRoute: typeof AdminBillingRoute
   AdminConfigRoute: typeof AdminConfigRoute
@@ -350,6 +375,7 @@ export interface RootRouteChildren {
   AdminDashboardRoute: typeof AdminDashboardRoute
   AdminDiagnosticsRoute: typeof AdminDiagnosticsRoute
   AdminLogsRoute: typeof AdminLogsRoute
+  AdminOauthRoute: typeof AdminOauthRoute
   AdminPluginsRoute: typeof AdminPluginsRoute
   AdminProvidersRoute: typeof AdminProvidersRoute
   AdminQuotaRoute: typeof AdminQuotaRoute
@@ -370,6 +396,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/oauth': {
+      id: '/oauth'
+      path: '/oauth'
+      fullPath: '/oauth'
+      preLoaderRoute: typeof OauthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -489,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPluginsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/oauth': {
+      id: '/admin/oauth'
+      path: '/admin/oauth'
+      fullPath: '/admin/oauth'
+      preLoaderRoute: typeof AdminOauthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/logs': {
       id: '/admin/logs'
       path: '/admin/logs'
@@ -558,6 +598,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
+  OauthRoute: OauthRoute,
   AdminAccessKeysRoute: AdminAccessKeysRoute,
   AdminBillingRoute: AdminBillingRoute,
   AdminConfigRoute: AdminConfigRoute,
@@ -566,6 +607,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminDashboardRoute: AdminDashboardRoute,
   AdminDiagnosticsRoute: AdminDiagnosticsRoute,
   AdminLogsRoute: AdminLogsRoute,
+  AdminOauthRoute: AdminOauthRoute,
   AdminPluginsRoute: AdminPluginsRoute,
   AdminProvidersRoute: AdminProvidersRoute,
   AdminQuotaRoute: AdminQuotaRoute,

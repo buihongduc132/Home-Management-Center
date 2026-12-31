@@ -6,6 +6,7 @@ import {
   Gauge,
   KeyRound,
   Layers,
+  LogIn,
   type LucideIcon,
   Plug,
   ServerCog,
@@ -19,6 +20,7 @@ type NavigationGroupId = 'operate' | 'gateway' | 'finance' | 'observe' | 'contro
 type NavigationRoute =
   | '/admin/dashboard'
   | '/admin/upstream'
+  | '/admin/oauth'
   | '/admin/quota'
   | '/admin/access-keys'
   | '/admin/users'
@@ -35,6 +37,7 @@ type NavigationItem = {
   labelKey: string
   metaKey: string
   icon: LucideIcon
+  testId?: string
 }
 
 type NavigationGroup = {
@@ -137,6 +140,13 @@ export const navigationGroups: NavigationGroup[] = [
         labelKey: 'navigation.plugins',
         metaKey: 'navigationMeta.plugins',
         icon: Plug,
+      },
+      {
+        to: '/admin/oauth',
+        labelKey: 'navigation.oauth',
+        metaKey: 'navigationMeta.oauth',
+        icon: LogIn,
+        testId: 'nav-oauth',
       },
       {
         to: '/admin/system-nodes',

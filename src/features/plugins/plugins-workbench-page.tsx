@@ -1,11 +1,10 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   AlertTriangle,
   CheckCircle2,
   CircleOff,
   Download,
-  ExternalLink,
   Eye,
   Info,
   KeyRound,
@@ -72,6 +71,22 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { summarizePluginDeployment } from '@/features/plugins/plugin-deployment-summary'
+import {
+  type BadgeTone,
+  DetailRow,
+  PluginDetailSheet,
+  type PluginReportView,
+  StatusBadge,
+  badgeToneStyles,
+  buildRepositoryUrl,
+  formatDateTime,
+  formatVersion,
+  getAuthTone,
+  getEffectiveTone,
+  getInstallTypeLabel,
+  getPluginSourceLabel,
+  getPluginTitle,
+} from '@/features/plugins/plugin-detail-sheet'
 import { PluginStoreAuthSheet } from '@/features/plugins/plugin-store-auth-sheet'
 import {
   type PluginStatusFilter,
@@ -90,12 +105,6 @@ import type {
 import type { SystemPluginReportStatus } from '@/lib/api/management/system-nodes'
 import { cn } from '@/lib/utils'
 import { useConsoleUiStore } from '@/stores/ui-store'
-
-type BadgeTone = 'success' | 'info' | 'warning' | 'danger' | 'neutral'
-
-type PluginReportView = SystemPluginReportStatus & {
-  servingHome: string | null
-}
 
 type PluginOperationNotice = {
   pluginId: string
@@ -116,54 +125,8 @@ const verdictTone: Record<PluginPageVerdict, BadgeTone> = {
   updatesAvailable: 'info',
 }
 
-const badgeToneStyles: Record<BadgeTone, string> = {
-  success: 'border-success/30 bg-success/10 text-success',
-  info: 'border-info/30 bg-info/10 text-info',
-  warning: 'border-warning/35 bg-warning/12 text-warning-foreground dark:text-warning',
-  danger: 'border-destructive/30 bg-destructive/10 text-destructive',
-  neutral: 'border-border bg-muted text-muted-foreground',
-}
-
-function StatusBadge({ children, tone = 'neutral' }: { children: ReactNode; tone?: BadgeTone }) {
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium',
-        badgeToneStyles[tone],
-      )}
-    >
-      {children}
-    </span>
-  )
-}
-
-function formatDateTime(value: string | null | undefined) {
-  if (!value) return null
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date)
-}
-
-function getPluginTitle(plugin: PluginStoreEntry) {
-  return plugin.name || plugin.id
-}
-
-function getPluginSourceLabel(plugin: PluginStoreEntry) {
-  return plugin.sourceName || plugin.sourceId || plugin.sourceUrl
-}
-
 function getPluginSourceKey(plugin: PluginStoreEntry) {
   return plugin.sourceId || plugin.sourceUrl || plugin.storeId
-}
-
-function buildRepositoryUrl(repository: string) {
-  const trimmed = repository.trim()
-  if (!trimmed) return ''
-  if (/^https?:\/\//i.test(trimmed)) return trimmed
-  return `https://github.com/${trimmed.replace(/^\/+/, '')}`
 }
 
 function getRepositorySlug(repository: string) {
@@ -183,20 +146,6 @@ function isOfficialPlugin(plugin: PluginStoreEntry) {
 
 function getConfirmToken(plugin: PluginStoreEntry) {
   return getRepositorySlug(plugin.repository) || plugin.id
-}
-
-function formatVersion(version: string) {
-  const trimmed = version.trim()
-  if (!trimmed) return ''
-  return /^v/i.test(trimmed) ? trimmed : `v${trimmed}`
-}
-
-function getInstallTypeLabel(value: string) {
-  return value
-    .split('-')
-    .filter(Boolean)
-    .map((part) => `${part[0]?.toUpperCase() ?? ''}${part.slice(1)}`)
-    .join(' ')
 }
 
 function getPluginReports(
@@ -296,16 +245,6 @@ function getPluginRolloutBadge(plugin: PluginStoreEntry, reports: SystemPluginRe
   }
 
   return { tone: 'warning' as const, labelKey: 'pluginPage.rollout.pending' }
-}
-
-function getAuthTone(plugin: PluginStoreEntry): BadgeTone {
-  return plugin.authRequired ? 'warning' : 'neutral'
-}
-
-function getEffectiveTone(plugin: PluginStoreEntry): BadgeTone {
-  if (plugin.effectiveEnabled) return 'success'
-  if (plugin.installed && !plugin.effectiveEnabled) return 'warning'
-  return 'neutral'
 }
 
 function getErrorMessage(error: unknown) {
@@ -458,190 +397,6 @@ function PluginSummaryCard({
       </div>
       <p className="text-muted-foreground mt-2 text-xs leading-5">{detail}</p>
     </div>
-  )
-}
-
-function PluginDetailSheet({
-  plugin,
-  onClose,
-  onManageAuth,
-  onOpenConfig,
-  reports,
-}: {
-  plugin: PluginStoreEntry | null
-  onClose: () => void
-  onManageAuth: () => void
-  onOpenConfig: (plugin: PluginStoreEntry) => void
-  reports: PluginReportView[]
-}) {
-  const { t } = useTranslation()
-  if (!plugin) return null
-
-  const repositoryUrl = buildRepositoryUrl(plugin.repository)
-  const homepageUrl = /^https?:\/\//i.test(plugin.homepage) ? plugin.homepage : ''
-
-  return (
-    <Sheet open={Boolean(plugin)} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-        <SheetHeader>
-          <SheetTitle>{getPluginTitle(plugin)}</SheetTitle>
-          <SheetDescription>{plugin.id}</SheetDescription>
-        </SheetHeader>
-        <div className="grid gap-4 px-4 pb-6">
-          <section className="grid gap-3 rounded-lg border p-4">
-            <h3 className="text-sm font-semibold">{t('pluginPage.detail.identity')}</h3>
-            <div className="grid gap-2 text-sm">
-              <DetailRow
-                label={t('pluginPage.fields.source')}
-                value={getPluginSourceLabel(plugin)}
-              />
-              <DetailRow label={t('pluginPage.fields.author')} value={plugin.author} />
-              <DetailRow
-                label={t('pluginPage.fields.repository')}
-                value={plugin.repository}
-                href={repositoryUrl}
-              />
-              <DetailRow
-                label={t('pluginPage.fields.homepage')}
-                value={plugin.homepage}
-                href={homepageUrl}
-              />
-              <DetailRow label={t('pluginPage.fields.license')} value={plugin.license} />
-              <DetailRow
-                label={t('pluginPage.fields.installType')}
-                value={getInstallTypeLabel(plugin.installType)}
-              />
-            </div>
-          </section>
-          <section className="grid gap-3 rounded-lg border p-4">
-            <h3 className="text-sm font-semibold">{t('pluginPage.detail.state')}</h3>
-            <div className="flex flex-wrap gap-2">
-              <StatusBadge tone={plugin.installed ? 'success' : 'neutral'}>
-                {plugin.installed
-                  ? t('pluginPage.badges.installed')
-                  : t('pluginPage.badges.notInstalled')}
-              </StatusBadge>
-              <StatusBadge tone={plugin.configured ? 'success' : 'neutral'}>
-                {plugin.configured
-                  ? t('pluginPage.badges.configured')
-                  : t('pluginPage.badges.notConfigured')}
-              </StatusBadge>
-              <StatusBadge tone={plugin.registered ? 'success' : 'neutral'}>
-                {plugin.registered
-                  ? t('pluginPage.badges.registered')
-                  : t('pluginPage.badges.notRegistered')}
-              </StatusBadge>
-              <StatusBadge tone={getEffectiveTone(plugin)}>
-                {plugin.effectiveEnabled
-                  ? t('pluginPage.badges.effective')
-                  : t('pluginPage.badges.inactive')}
-              </StatusBadge>
-              <StatusBadge tone={getAuthTone(plugin)}>
-                {plugin.authRequired
-                  ? t('pluginPage.badges.authMayBeRequired')
-                  : t('pluginPage.badges.authNotRequired')}
-              </StatusBadge>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {(plugin.installed || plugin.configured) && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="md"
-                  onClick={() => onOpenConfig(plugin)}
-                >
-                  <SlidersHorizontal className="size-4" aria-hidden="true" />
-                  {t('pluginPage.actions.configure')}
-                </Button>
-              )}
-              {plugin.authRequired ? (
-                <Button type="button" variant="outline" size="md" onClick={onManageAuth}>
-                  <KeyRound className="size-4" aria-hidden="true" />
-                  {t('pluginPage.actions.manageAuth')}
-                </Button>
-              ) : null}
-            </div>
-          </section>
-          <section className="grid gap-3 rounded-lg border p-4">
-            <h3 className="text-sm font-semibold">{t('pluginPage.detail.version')}</h3>
-            <div className="grid gap-2 text-sm">
-              <DetailRow
-                label={t('pluginPage.fields.availableVersion')}
-                value={formatVersion(plugin.version)}
-              />
-              <DetailRow
-                label={t('pluginPage.fields.installedVersion')}
-                value={formatVersion(plugin.installedVersion)}
-              />
-              <DetailRow
-                label={t('pluginPage.fields.platforms')}
-                value={
-                  plugin.platforms.length
-                    ? plugin.platforms
-                        .map((platform) => `${platform.goos}/${platform.goarch}`)
-                        .join(', ')
-                    : ''
-                }
-              />
-            </div>
-          </section>
-          <section className="grid gap-3 rounded-lg border p-4">
-            <h3 className="text-sm font-semibold">{t('pluginPage.detail.rollout')}</h3>
-            {reports.length > 0 ? (
-              <div className="grid gap-2">
-                {reports.map((report, index) => {
-                  const reportPlugin = report.plugins.find((item) => item.id === plugin.id)
-                  const reportStatus = [
-                    reportPlugin?.installStatus,
-                    reportPlugin?.loadStatus,
-                    reportPlugin?.deleteStatus,
-                  ]
-                    .filter(Boolean)
-                    .join(' / ')
-
-                  return (
-                    <div
-                      key={`${report.nodeId}-${report.clientIp}-${index}`}
-                      className="rounded-md border p-3"
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusBadge
-                          tone={report.ok === false ? 'danger' : report.ok ? 'success' : 'neutral'}
-                        >
-                          {report.status ?? t('pluginPage.status.unknown')}
-                        </StatusBadge>
-                        <span className="font-mono text-xs">
-                          {report.nodeId ?? report.clientIp ?? '-'}
-                        </span>
-                      </div>
-                      <p className="text-muted-foreground mt-2 text-xs leading-5">
-                        {t('pluginPage.detail.reportMeta', {
-                          phase: report.phase ?? t('pluginPage.status.unknown'),
-                          time:
-                            formatDateTime(report.updatedAt) ?? t('pluginPage.status.notAvailable'),
-                          status: reportStatus || t('pluginPage.status.notAvailable'),
-                        })}
-                      </p>
-                      {report.servingHome ? (
-                        <p className="text-muted-foreground mt-1 text-xs leading-5">
-                          {t('pluginPage.detail.reportServingHome', {
-                            home: report.servingHome,
-                          })}
-                        </p>
-                      ) : null}
-                    </div>
-                  )
-                })}
-              </div>
-            ) : (
-              <p className="text-muted-foreground text-sm leading-6">
-                {t('pluginPage.detail.noReports')}
-              </p>
-            )}
-          </section>
-        </div>
-      </SheetContent>
-    </Sheet>
   )
 }
 
@@ -1141,30 +896,6 @@ export function PluginConfigSheet({
         </DrawerScaffoldForm>
       </DrawerScaffoldContent>
     </Sheet>
-  )
-}
-
-function DetailRow({ label, value, href }: { label: string; value: string; href?: string }) {
-  const { t } = useTranslation()
-  const displayValue = value || t('pluginPage.status.notAvailable')
-
-  return (
-    <div className="grid gap-1 sm:grid-cols-[150px_minmax(0,1fr)]">
-      <span className="text-muted-foreground text-xs">{label}</span>
-      {href ? (
-        <a
-          className="text-primary inline-flex min-w-0 items-center gap-1 break-all hover:underline"
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {displayValue}
-          <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
-        </a>
-      ) : (
-        <span className="min-w-0 break-all">{displayValue}</span>
-      )}
-    </div>
   )
 }
 
@@ -1805,6 +1536,18 @@ export function PluginsWorkbenchPage() {
       <PluginDetailSheet
         plugin={selectedPlugin}
         reports={selectedReports}
+        supportsOAuth={Boolean(selectedPlugin?.authRequired || selectedPlugin?.id.includes('oauth'))}
+        supportsQuota={Boolean(
+          selectedPlugin &&
+            (selectedPlugin.id.includes('quota') ||
+              selectedPlugin.id.includes('oauth') ||
+              selectedPlugin.id.includes('balance') ||
+              selectedPlugin.id.includes('cursor') ||
+              selectedPlugin.id.includes('cpa')),
+        )}
+        workerSummary={
+          selectedPlugin ? deploymentSummaryMap.get(selectedPlugin.id) : undefined
+        }
         onClose={() => setSelectedPlugin(null)}
         onOpenConfig={(plugin) => {
           setSelectedPlugin(null)

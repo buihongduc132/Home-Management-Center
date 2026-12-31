@@ -285,6 +285,7 @@ export const zhCN = {
     navigation: {
       dashboard: '仪表盘',
       upstream: '上游资源',
+      oauth: 'OAuth 登录',
       quota: '配额时间线',
       accessKeys: '密钥管理',
       users: '用户与访问',
@@ -306,6 +307,7 @@ export const zhCN = {
     navigationMeta: {
       dashboard: '运行总览',
       upstream: '账号凭证与模型供应商',
+      oauth: '独立 OAuth 凭证登录',
       quota: '凭证配额窗口与重置倒计时',
       accessKeys: '客户端访问控制',
       users: '用户与访问',
@@ -6462,6 +6464,20 @@ export const zhCN = {
         reportMeta: '阶段：{{phase}} · 更新时间：{{time}} · 插件状态：{{status}}',
         reportServingHome: 'Serving Home：{{home}}',
         noReports: '当前没有节点回报引用此插件。',
+        capabilities: '能力声明 (/v8/*)',
+        capOAuth: 'OAuth',
+        capQuota: 'Quota',
+        capReset: 'Reset',
+        capHomeRegistered: 'Home Registered',
+        capWorkers: 'Workers {{loaded}}/{{total}}',
+        oauthLogin: 'OAuth 登录',
+        v0DeprecationNote: '旧版 /v0 插件菜单在 /v8/* Home/worker 架构中已弃用；请使用 OAuth 登录与实时 /v8 配额探测。',
+        quotaProbeTitle: '实时 /v8 配额探测',
+        quotaProbeDescription: '通过 POST /v8/management/plugins/:id/quota 对指定凭证 auth_index 执行只读探测。',
+        quotaProbePlaceholder: '输入凭证 auth_index（可选）',
+        queryQuota: '查询配额',
+        quotaProbeNotConnected: '请先连接到 Home 再执行配额探测。',
+        quotaProbeQueued: '已为 {{id}} 排队探测（accepted: {{accepted}}）。',
       },
       version: {
         updateAvailable: '{{from}} -> {{to}}',
@@ -6507,8 +6523,20 @@ export const zhCN = {
       actions: {
         refresh: '刷新',
       },
+      views: {
+        calendar: '周历视图',
+        cards: '卡片视图',
+      },
       filters: {
         search: '筛选凭证或供应商',
+        providerGroup: '按供应商筛选',
+        allProviders: '全部',
+      },
+      calendar: {
+        today: '今天',
+        dayOffset: '+{{offset}}天',
+        noResets: '暂无计划重置',
+        unscheduledTitle: '未排期 / 未知 / 不支持',
       },
       provider: {
         count: '{{count}} 个凭证',
@@ -6536,6 +6564,50 @@ export const zhCN = {
         description: '当前还没有凭证包含缓存的配额数据。',
         noMatchesTitle: '没有匹配的凭证',
         noMatchesDescription: '请尝试调整筛选条件。',
+      },
+    },
+    oauthLoginPage: {
+      header: {
+        title: 'OAuth 登录',
+        description: '通过 /v8/management/oauth 为内置及插件 OAuth 供应商进行授权登录。',
+      },
+      providers: {
+        title: '选择供应商',
+        description: '选择一个内置或已启用的插件 OAuth 供应商开始登录。',
+        pluginBadge: '插件',
+      },
+      actions: {
+        start: '开始 OAuth',
+        cancel: '取消',
+        copyUrl: '复制链接',
+        openUrl: '打开授权链接',
+        submitCallback: '提交回调',
+        checkStatus: '检查状态',
+      },
+      session: {
+        title: '当前 OAuth 会话',
+        description: '请在浏览器中完成登录或扫描二维码。',
+        authUrl: '授权链接',
+        userCode: '用户码',
+        qrHint: '扫码打开授权链接',
+      },
+      callback: {
+        title: '手动回调',
+        redirectPlaceholder: '粘贴重定向回调 URL',
+        statePlaceholder: 'OAuth state',
+        codePlaceholder: '授权码（可选）',
+      },
+      validation: {
+        callbackRequired: '请输入重定向回调 URL 或授权码。',
+      },
+      toast: {
+        urlCopied: '授权链接已复制。',
+        copyFailed: '复制授权链接失败。',
+      },
+      disconnected: {
+        title: '连接 Home 以开始 OAuth 登录',
+        description: '使用管理密钥连接后即可管理 OAuth 会话。',
+        action: '连接',
       },
     },
   },

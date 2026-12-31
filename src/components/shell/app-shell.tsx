@@ -299,7 +299,7 @@ export function AppShell({ children }: AppShellProps) {
                             'group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:!p-0',
                           )}
                         >
-                          <Link to={item.to}>
+                          <Link to={item.to} data-testid={item.testId}>
                             {!isActive && (
                               <span
                                 className="absolute top-2 bottom-2 left-0 w-0.5 rounded-r bg-transparent"

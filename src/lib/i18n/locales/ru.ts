@@ -294,6 +294,7 @@ export const ru = {
     navigation: {
       dashboard: 'Панель',
       upstream: 'Апстримы',
+      oauth: 'OAuth вход',
       quota: 'Шкала квот',
       accessKeys: 'Управление ключами',
       users: 'Пользователи и доступ',
@@ -315,6 +316,7 @@ export const ru = {
     navigationMeta: {
       dashboard: 'Обзор runtime',
       upstream: 'Учётные данные и поставщики моделей',
+      oauth: 'Отдельный вход OAuth для учётных данных',
       quota: 'Окна квот учётных данных и сброс',
       accessKeys: 'Контроль клиентского доступа',
       users: 'Пользователи и доступ',
@@ -6827,6 +6829,20 @@ export const ru = {
         reportMeta: 'Фаза: {{phase}} · Обновлено: {{time}} · Состояние плагина: {{status}}',
         reportServingHome: 'Serving Home: {{home}}',
         noReports: 'Сейчас нет отчетов узлов, которые ссылаются на этот плагин.',
+        capabilities: 'Возможности (/v8/*)',
+        capOAuth: 'OAuth',
+        capQuota: 'Quota',
+        capReset: 'Reset',
+        capHomeRegistered: 'Home Registered',
+        capWorkers: 'Workers {{loaded}}/{{total}}',
+        oauthLogin: 'OAuth Login',
+        v0DeprecationNote: 'Устаревшие меню плагинов /v0 отключены в архитектуре /v8/* Home/worker; используйте OAuth Login и Live /v8 Quota Probe.',
+        quotaProbeTitle: 'Live /v8 Quota Probe',
+        quotaProbeDescription: 'Проверка только для чтения через POST /v8/management/plugins/:id/quota для заданного auth_index.',
+        quotaProbePlaceholder: 'Введите auth_index учетных данных (необязательно)',
+        queryQuota: 'Query Quota',
+        quotaProbeNotConnected: 'Подключитесь к Home перед запуском проверки квоты.',
+        quotaProbeQueued: 'Проверка поставлена в очередь для {{id}} (принято: {{accepted}}).',
       },
       version: {
         updateAvailable: '{{from}} -> {{to}}',
@@ -6879,8 +6895,20 @@ export const ru = {
       actions: {
         refresh: 'Обновить',
       },
+      views: {
+        calendar: 'Недельный календарь',
+        cards: 'Карточки',
+      },
       filters: {
         search: 'Фильтр учётных данных или поставщиков',
+        providerGroup: 'Фильтр по поставщику',
+        allProviders: 'Все',
+      },
+      calendar: {
+        today: 'Сегодня',
+        dayOffset: '+{{offset}}д',
+        noResets: 'Нет запланированных сбросов',
+        unscheduledTitle: 'Без расписания / Неизвестно / Не поддерживается',
       },
       provider: {
         count: '{{count}} учётных данных',
@@ -6908,6 +6936,50 @@ export const ru = {
         description: 'Пока нет учётных данных с кэшированными данными о квотах.',
         noMatchesTitle: 'Нет совпадений',
         noMatchesDescription: 'Попробуйте изменить фильтр поиска.',
+      },
+    },
+    oauthLoginPage: {
+      header: {
+        title: 'OAuth вход',
+        description: 'Аутентификация базовых и плагинных OAuth-поставщиков через /v8/management/oauth.',
+      },
+      providers: {
+        title: 'Выбор поставщика',
+        description: 'Выберите базовый или активный плагин-поставщик OAuth для входа.',
+        pluginBadge: 'Плагин',
+      },
+      actions: {
+        start: 'Запустить OAuth',
+        cancel: 'Отмена',
+        copyUrl: 'Копировать URL',
+        openUrl: 'Открыть Auth URL',
+        submitCallback: 'Отправить callback',
+        checkStatus: 'Проверить статус',
+      },
+      session: {
+        title: 'Активная сессия OAuth',
+        description: 'Завершите вход в браузере или отсканируйте QR-код.',
+        authUrl: 'URL авторизации',
+        userCode: 'Код пользователя',
+        qrHint: 'Сканируйте для открытия ссылки авторизации',
+      },
+      callback: {
+        title: 'Ручной callback',
+        redirectPlaceholder: 'Вставьте URL перенаправления callback',
+        statePlaceholder: 'OAuth state',
+        codePlaceholder: 'Код авторизации (необязательно)',
+      },
+      validation: {
+        callbackRequired: 'Введите URL перенаправления callback или код авторизации.',
+      },
+      toast: {
+        urlCopied: 'URL авторизации скопирован.',
+        copyFailed: 'Не удалось скопировать URL авторизации.',
+      },
+      disconnected: {
+        title: 'Подключитесь к Home для входа по OAuth',
+        description: 'Подключитесь с ключом управления для управления OAuth-сессиями.',
+        action: 'Подключиться',
       },
     },
   },

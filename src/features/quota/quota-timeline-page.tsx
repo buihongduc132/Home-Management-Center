@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { useQuery } from '@tanstack/react-query'
 
-import { AlertTriangle, Clock, Loader2, Plug, RefreshCw, Search } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Clock, LayoutGrid, Loader2, Plug, RefreshCw, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { TableEmptyState } from '@/components/shared/empty-state'
@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { buildWeeklyQuotaCalendar, resolveCredentialResetMs } from '@/features/quota/quota-calendar'
 import { fetchQuotaProviders } from '@/lib/api/management/plugin-quota'
 import {
   type QuotaCredential,
@@ -277,6 +278,8 @@ export function QuotaTimelinePage({ initialSearch = '' }: { initialSearch?: stri
   const sessionStatus = useSessionStore((state) => state.status)
   const openConnectionDialog = useConsoleUiStore((state) => state.openConnectionDialog)
   const [search, setSearch] = useState(initialSearch)
+  const [viewMode, setViewMode] = useState<'calendar' | 'cards'>('calendar')
+  const [selectedProvider, setSelectedProvider] = useState<string>('all')
 
   const connected = sessionStatus === 'connected' && Boolean(baseUrl && managementKey)
   const session = useMemo(
@@ -302,23 +305,41 @@ export function QuotaTimelinePage({ initialSearch = '' }: { initialSearch?: stri
     queryFn: ({ signal }) => fetchQuotaProviders(session!, signal),
   })
 
+  const providerOptions = useMemo(() => {
+    const grouped = groupQuotaTimelineByProvider(
+      credentialsQuery.data?.items ?? [],
+      providersQuery.data ?? [],
+    )
+    return [...grouped.values()].map((group) => ({
+      provider: group.provider,
+      displayName: group.displayName,
+      count: group.items.length,
+    }))
+  }, [credentialsQuery.data?.items, providersQuery.data])
+
   const filteredItems = useMemo(() => {
     const items = credentialsQuery.data?.items ?? []
     const needle = search.trim().toLowerCase()
-    if (!needle) return items
-    return items.filter(
-      (item) =>
+    return items.filter((item) => {
+      if (selectedProvider !== 'all' && normalizeProviderKey(item.provider) !== selectedProvider) {
+        return false
+      }
+      if (!needle) return true
+      return (
         item.name.toLowerCase().includes(needle) ||
         item.id.toLowerCase().includes(needle) ||
         item.provider.toLowerCase().includes(needle) ||
-        (item.account?.toLowerCase().includes(needle) ?? false),
-    )
-  }, [credentialsQuery.data?.items, search])
+        (item.account?.toLowerCase().includes(needle) ?? false)
+      )
+    })
+  }, [credentialsQuery.data?.items, search, selectedProvider])
 
   const groupedProviders = useMemo(
     () => groupQuotaTimelineByProvider(filteredItems, providersQuery.data ?? []),
     [filteredItems, providersQuery.data],
   )
+
+  const weeklyCalendar = useMemo(() => buildWeeklyQuotaCalendar(filteredItems), [filteredItems])
 
   if (!connected) {
     return (
@@ -411,6 +432,26 @@ export function QuotaTimelinePage({ initialSearch = '' }: { initialSearch?: stri
                 placeholder={t('quotaTimelinePage.filters.search')}
               />
             </div>
+            <div className="inline-flex items-center rounded-md border p-0.5">
+              <Button
+                type="button"
+                size="sm"
+                variant={viewMode === 'calendar' ? 'secondary' : 'ghost'}
+                onClick={() => setViewMode('calendar')}
+              >
+                <CalendarDays className="size-4" aria-hidden="true" />
+                {t('quotaTimelinePage.views.calendar')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={viewMode === 'cards' ? 'secondary' : 'ghost'}
+                onClick={() => setViewMode('cards')}
+              >
+                <LayoutGrid className="size-4" aria-hidden="true" />
+                {t('quotaTimelinePage.views.cards')}
+              </Button>
+            </div>
             <Button
               variant="outline"
               disabled={isFetching}
@@ -430,25 +471,132 @@ export function QuotaTimelinePage({ initialSearch = '' }: { initialSearch?: stri
         }
       />
 
+      {providerOptions.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('quotaTimelinePage.filters.providerGroup')}>
+          <Button
+            type="button"
+            size="sm"
+            variant={selectedProvider === 'all' ? 'default' : 'outline'}
+            onClick={() => setSelectedProvider('all')}
+          >
+            {t('quotaTimelinePage.filters.allProviders')}
+          </Button>
+          {providerOptions.map((option) => (
+            <Button
+              key={option.provider}
+              type="button"
+              size="sm"
+              variant={selectedProvider === option.provider ? 'default' : 'outline'}
+              onClick={() => setSelectedProvider(option.provider)}
+            >
+              {option.displayName} ({option.count})
+            </Button>
+          ))}
+        </div>
+      ) : null}
+
       {providerGroups.length === 0 ? (
         <TableSurface>
           <TableSurfaceContent>
             <TableEmptyState
               className="m-0"
-              kind={search.trim() ? 'filtered-empty' : 'empty'}
+              kind={search.trim() || selectedProvider !== 'all' ? 'filtered-empty' : 'empty'}
               title={t(
-                search.trim()
+                search.trim() || selectedProvider !== 'all'
                   ? 'quotaTimelinePage.empty.noMatchesTitle'
                   : 'quotaTimelinePage.empty.title',
               )}
               description={t(
-                search.trim()
+                search.trim() || selectedProvider !== 'all'
                   ? 'quotaTimelinePage.empty.noMatchesDescription'
                   : 'quotaTimelinePage.empty.description',
               )}
             />
           </TableSurfaceContent>
         </TableSurface>
+      ) : viewMode === 'calendar' ? (
+        <div data-testid="quota-weekly-calendar" className="grid gap-4">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
+            {weeklyCalendar.days.map((day) => {
+              const dayTitle =
+                day.dayOffset === 0
+                  ? t('quotaTimelinePage.calendar.today')
+                  : t('quotaTimelinePage.calendar.dayOffset', { offset: day.dayOffset })
+              return (
+                <TableSurface key={day.dateKey} className="flex flex-col">
+                  <TableSurfaceHeader title={dayTitle} description={day.dateKey} />
+                  <TableSurfaceContent className="grid gap-2.5">
+                    {day.items.length === 0 ? (
+                      <p className="text-muted-foreground text-xs">
+                        {t('quotaTimelinePage.calendar.noResets')}
+                      </p>
+                    ) : (
+                      day.items.map((credential) => {
+                        const resetMs = resolveCredentialResetMs(credential)
+                        const resetTime =
+                          resetMs !== null ? new Date(resetMs).toISOString().slice(11, 16) : null
+                        const providerLabel = resolveProviderDisplayName(
+                          normalizeProviderKey(credential.provider),
+                          new Map(
+                            (providersQuery.data ?? []).map((p) => [
+                              normalizeProviderKey(p.provider),
+                              p.name?.trim() || p.provider,
+                            ]),
+                          ),
+                          credential.provider,
+                        )
+                        return (
+                          <div key={credential.id} className="grid gap-1.5">
+                            <div className="text-muted-foreground flex items-center justify-between gap-2 text-xs">
+                              <span className="truncate font-medium">{providerLabel}</span>
+                              {resetTime ? <span className="tabular-nums">{resetTime} UTC</span> : null}
+                            </div>
+                            <QuotaTimelineCredentialRow credential={credential} />
+                          </div>
+                        )
+                      })
+                    )}
+                  </TableSurfaceContent>
+                </TableSurface>
+              )
+            })}
+          </div>
+
+          {weeklyCalendar.unscheduled.length > 0 ? (
+            <TableSurface>
+              <TableSurfaceHeader
+                title={t('quotaTimelinePage.calendar.unscheduledTitle')}
+                description={t('quotaTimelinePage.provider.count', {
+                  count: weeklyCalendar.unscheduled.length,
+                })}
+              />
+              <TableSurfaceContent>
+                <div className="grid gap-3 md:grid-cols-2">
+                  {weeklyCalendar.unscheduled.map((credential) => {
+                    const providerLabel = resolveProviderDisplayName(
+                      normalizeProviderKey(credential.provider),
+                      new Map(
+                        (providersQuery.data ?? []).map((p) => [
+                          normalizeProviderKey(p.provider),
+                          p.name?.trim() || p.provider,
+                        ]),
+                      ),
+                      credential.provider,
+                    )
+                    return (
+                      <div key={credential.id} className="grid gap-1.5">
+                        <span className="text-muted-foreground text-xs font-medium">
+                          {providerLabel}
+                        </span>
+                        <QuotaTimelineCredentialRow credential={credential} />
+                      </div>
+                    )
+                  })}
+                </div>
+              </TableSurfaceContent>
+            </TableSurface>
+          ) : null}
+        </div>
       ) : (
         <div className="grid gap-4">
           {providerGroups.map((group) => (

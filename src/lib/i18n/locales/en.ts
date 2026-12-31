@@ -292,6 +292,7 @@ export const en = {
     navigation: {
       dashboard: 'Dashboard',
       upstream: 'Upstream',
+      oauth: 'OAuth Login',
       quota: 'Quota Timeline',
       accessKeys: 'Access keys',
       users: 'Users & Access',
@@ -313,6 +314,7 @@ export const en = {
     navigationMeta: {
       dashboard: 'Runtime overview',
       upstream: 'Credentials and model providers',
+      oauth: 'Standalone OAuth credential login',
       quota: 'Credential quota windows and resets',
       accessKeys: 'Client access control',
       users: 'Users and access',
@@ -6779,6 +6781,20 @@ export const en = {
         reportMeta: 'Phase: {{phase}} · Updated: {{time}} · Plugin state: {{status}}',
         reportServingHome: 'Serving Home: {{home}}',
         noReports: 'No node report currently references this plugin.',
+        capabilities: 'Capabilities (/v8/*)',
+        capOAuth: 'OAuth',
+        capQuota: 'Quota',
+        capReset: 'Reset',
+        capHomeRegistered: 'Home Registered',
+        capWorkers: 'Workers {{loaded}}/{{total}}',
+        oauthLogin: 'OAuth Login',
+        v0DeprecationNote: 'Legacy /v0 plugin menus are deprecated on /v8/* Home/worker deployments; use OAuth Login and Live /v8 Quota Probe instead.',
+        quotaProbeTitle: 'Live /v8 Quota Probe',
+        quotaProbeDescription: 'Read-only probe via POST /v8/management/plugins/:id/quota for a specific credential auth_index.',
+        quotaProbePlaceholder: 'Enter credential auth_index (optional)',
+        queryQuota: 'Query Quota',
+        quotaProbeNotConnected: 'Connect to Home before running a quota probe.',
+        quotaProbeQueued: 'Probe queued for {{id}} (accepted: {{accepted}}).',
       },
       version: {
         updateAvailable: '{{from}} -> {{to}}',
@@ -6830,8 +6846,20 @@ export const en = {
       actions: {
         refresh: 'Refresh',
       },
+      views: {
+        calendar: 'Weekly Calendar',
+        cards: 'Cards',
+      },
       filters: {
         search: 'Filter credentials or providers',
+        providerGroup: 'Filter by provider',
+        allProviders: 'All',
+      },
+      calendar: {
+        today: 'Today',
+        dayOffset: '+{{offset}}d',
+        noResets: 'No scheduled resets',
+        unscheduledTitle: 'Unscheduled / Unknown / Unsupported',
       },
       provider: {
         count: '{{count}} credentials',
@@ -6859,6 +6887,50 @@ export const en = {
         description: 'No credentials have cached quota data yet.',
         noMatchesTitle: 'No matching credentials',
         noMatchesDescription: 'Try adjusting the search filter.',
+      },
+    },
+    oauthLoginPage: {
+      header: {
+        title: 'OAuth Login',
+        description: 'Authenticate core and plugin OAuth providers via /v8/management/oauth.',
+      },
+      providers: {
+        title: 'Select Provider',
+        description: 'Choose a core or enabled plugin OAuth provider to start login.',
+        pluginBadge: 'Plugin',
+      },
+      actions: {
+        start: 'Start OAuth',
+        cancel: 'Cancel',
+        copyUrl: 'Copy URL',
+        openUrl: 'Open Auth URL',
+        submitCallback: 'Submit Callback',
+        checkStatus: 'Check Status',
+      },
+      session: {
+        title: 'Active OAuth Session',
+        description: 'Complete sign-in in your browser or scan the QR code.',
+        authUrl: 'Authorization URL',
+        userCode: 'User Code',
+        qrHint: 'Scan to open authorization URL',
+      },
+      callback: {
+        title: 'Manual Callback',
+        redirectPlaceholder: 'Paste redirect callback URL',
+        statePlaceholder: 'OAuth state',
+        codePlaceholder: 'Authorization code (optional)',
+      },
+      validation: {
+        callbackRequired: 'Enter a redirect callback URL or authorization code.',
+      },
+      toast: {
+        urlCopied: 'Authorization URL copied.',
+        copyFailed: 'Failed to copy authorization URL.',
+      },
+      disconnected: {
+        title: 'Connect to Home to start OAuth login',
+        description: 'Connect with a management key to manage OAuth sessions.',
+        action: 'Connect',
       },
     },
   },

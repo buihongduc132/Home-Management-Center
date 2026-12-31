@@ -285,6 +285,7 @@ export const zhTW = {
     navigation: {
       dashboard: '儀表板',
       upstream: '上游資源',
+      oauth: 'OAuth 登入',
       quota: '配額時間線',
       accessKeys: '金鑰管理',
       users: '使用者與存取',
@@ -306,6 +307,7 @@ export const zhTW = {
     navigationMeta: {
       dashboard: '執行總覽',
       upstream: '帳號憑證與模型供應商',
+      oauth: '獨立 OAuth 憑證登入',
       quota: '憑證配額視窗與重置倒數',
       accessKeys: '用戶端存取控制',
       users: '使用者與存取',
@@ -6468,6 +6470,20 @@ export const zhTW = {
         reportMeta: '階段：{{phase}} · 更新時間：{{time}} · 外掛狀態：{{status}}',
         reportServingHome: 'Serving Home：{{home}}',
         noReports: '目前沒有節點回報引用此外掛。',
+        capabilities: '能力聲明 (/v8/*)',
+        capOAuth: 'OAuth',
+        capQuota: 'Quota',
+        capReset: 'Reset',
+        capHomeRegistered: 'Home Registered',
+        capWorkers: 'Workers {{loaded}}/{{total}}',
+        oauthLogin: 'OAuth 登入',
+        v0DeprecationNote: '舊版 /v0 外掛選單在 /v8/* Home/worker 架構中已棄用；請改用 OAuth 登入與即時 /v8 配額探測。',
+        quotaProbeTitle: '即時 /v8 配額探測',
+        quotaProbeDescription: '透過 POST /v8/management/plugins/:id/quota 對指定憑證 auth_index 執行唯讀探測。',
+        quotaProbePlaceholder: '輸入憑證 auth_index（選填）',
+        queryQuota: '查詢配額',
+        quotaProbeNotConnected: '請先連線到 Home 再執行配額探測。',
+        quotaProbeQueued: '已為 {{id}} 排隊探測（accepted: {{accepted}}）。',
       },
       version: {
         updateAvailable: '{{from}} -> {{to}}',
@@ -6513,8 +6529,20 @@ export const zhTW = {
       actions: {
         refresh: '重新整理',
       },
+      views: {
+        calendar: '週曆檢視',
+        cards: '卡片檢視',
+      },
       filters: {
         search: '篩選憑證或供應商',
+        providerGroup: '依供應商篩選',
+        allProviders: '全部',
+      },
+      calendar: {
+        today: '今天',
+        dayOffset: '+{{offset}}天',
+        noResets: '暫無排程重置',
+        unscheduledTitle: '未排程 / 未知 / 不支援',
       },
       provider: {
         count: '{{count}} 個憑證',
@@ -6542,6 +6570,50 @@ export const zhTW = {
         description: '目前還沒有憑證包含快取的配額資料。',
         noMatchesTitle: '沒有符合的憑證',
         noMatchesDescription: '請嘗試調整篩選條件。',
+      },
+    },
+    oauthLoginPage: {
+      header: {
+        title: 'OAuth 登入',
+        description: '透過 /v8/management/oauth 為內建及外掛 OAuth 供應商進行授權登入。',
+      },
+      providers: {
+        title: '選擇供應商',
+        description: '選擇一個內建或已啟用的外掛 OAuth 供應商開始登入。',
+        pluginBadge: '外掛',
+      },
+      actions: {
+        start: '開始 OAuth',
+        cancel: '取消',
+        copyUrl: '複製連結',
+        openUrl: '開啟授權連結',
+        submitCallback: '送出回呼',
+        checkStatus: '檢查狀態',
+      },
+      session: {
+        title: '目前 OAuth 工作階段',
+        description: '請在瀏覽器中完成登入或掃描 QR Code。',
+        authUrl: '授權連結',
+        userCode: '使用者代碼',
+        qrHint: '掃碼開啟授權連結',
+      },
+      callback: {
+        title: '手動回呼',
+        redirectPlaceholder: '貼上重新導向回呼 URL',
+        statePlaceholder: 'OAuth state',
+        codePlaceholder: '授權碼（選填）',
+      },
+      validation: {
+        callbackRequired: '請輸入重新導向回呼 URL 或授權碼。',
+      },
+      toast: {
+        urlCopied: '授權連結已複製。',
+        copyFailed: '複製授權連結失敗。',
+      },
+      disconnected: {
+        title: '連線 Home 以開始 OAuth 登入',
+        description: '使用管理金鑰連線後即可管理 OAuth 工作階段。',
+        action: '連線',
       },
     },
   },
