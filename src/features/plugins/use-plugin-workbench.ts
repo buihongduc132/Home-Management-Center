@@ -10,12 +10,14 @@ import {
   type PluginConfigFieldDescriptor,
   type PluginConfigObject,
   type PluginConfigSaveInput,
+  type PluginRuntimeEntry,
   type PluginStoreEntry,
   type PluginStoreInstallInput,
   type PluginStoreResponse,
   fetchPluginConfig,
   fetchPluginConfigFields,
   fetchPluginStore,
+  fetchRuntimePlugins,
   installPluginFromStore,
   savePluginConfig,
   toPluginStoreApiError,
@@ -27,7 +29,7 @@ import {
   fetchSystemNodePluginReports,
   toSystemNodesApiError,
 } from '@/lib/api/management/system-nodes'
-import type { ManagementApiError } from '@/lib/api/management/types'
+import type { ManagementApiError, ManagementSessionInput } from '@/lib/api/management/types'
 import { useCapabilityStore } from '@/stores/capability-store'
 import { useSessionStore } from '@/stores/session-store'
 
@@ -41,8 +43,9 @@ export type PluginPageVerdict =
   | 'rolloutPending'
   | 'updatesAvailable'
 
-type PluginWorkbenchSnapshot = {
+export type PluginWorkbenchSnapshot = {
   store: PluginStoreResponse
+  runtimePlugins: PluginRuntimeEntry[]
   nodeReports: SystemNodePluginReportSnapshot | null
   nodeReportError: ManagementApiError | null
 }
@@ -151,16 +154,19 @@ function toThrowablePluginStoreError(error: unknown): ThrowableManagementApiErro
   return throwable
 }
 
-async function fetchPluginWorkbenchSnapshot({
+export async function fetchPluginWorkbenchSnapshot({
   session,
   topologyAvailable,
   nodesAvailable,
 }: {
-  session: ReturnType<typeof useManagementSession>['session']
+  session: ManagementSessionInput
   topologyAvailable: boolean
   nodesAvailable: boolean
 }): Promise<PluginWorkbenchSnapshot> {
-  const store = await fetchPluginStore(session)
+  const [store, runtimePlugins] = await Promise.all([
+    fetchPluginStore(session),
+    fetchRuntimePlugins(session).catch(() => []),
+  ])
   let nodeReports: SystemNodePluginReportSnapshot | null = null
   let nodeReportError: ManagementApiError | null = null
 
@@ -177,6 +183,7 @@ async function fetchPluginWorkbenchSnapshot({
 
   return {
     store,
+    runtimePlugins,
     nodeReports,
     nodeReportError,
   }

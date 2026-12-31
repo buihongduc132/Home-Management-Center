@@ -62,6 +62,13 @@ export type PluginStoreResponse = {
   plugins: PluginStoreEntry[]
 }
 
+export type PluginRuntimeEntry = {
+  id: string
+  registered?: boolean
+  enabled?: boolean
+  effectiveEnabled?: boolean
+}
+
 export type PluginStoreInstallInput = {
   id: string
   sourceId?: string
@@ -127,6 +134,10 @@ function readString(record: UnknownRecord, key: string): string {
 
 function readBoolean(record: UnknownRecord, key: string) {
   return record[key] === true
+}
+
+function readOptionalBoolean(record: UnknownRecord, key: string): boolean | undefined {
+  return typeof record[key] === 'boolean' ? record[key] : undefined
 }
 
 function readNumber(record: UnknownRecord, key: string): number | null {
@@ -299,6 +310,46 @@ export async function fetchPluginStore(
   const client = createManagementClient(session)
   const response = await client.get<unknown>('/plugins/store')
   return normalizePluginStoreResponse(response.data)
+}
+
+function normalizeRuntimePluginEntry(value: unknown): PluginRuntimeEntry | null {
+  const record = toRecord(value)
+  const id = readString(record, 'id')
+  if (!id) return null
+
+  const registered = readOptionalBoolean(record, 'registered')
+  const enabled = readOptionalBoolean(record, 'enabled')
+  const effectiveEnabled =
+    readOptionalBoolean(record, 'effective_enabled') ??
+    readOptionalBoolean(record, 'effectiveEnabled')
+
+  return {
+    id,
+    ...(registered !== undefined ? { registered } : {}),
+    ...(enabled !== undefined ? { enabled } : {}),
+    ...(effectiveEnabled !== undefined ? { effectiveEnabled } : {}),
+  }
+}
+
+export function normalizeRuntimePluginsResponse(value: unknown): PluginRuntimeEntry[] {
+  const items = Array.isArray(value)
+    ? value
+    : Array.isArray(toRecord(value).plugins)
+      ? (toRecord(value).plugins as unknown[])
+      : []
+
+  return items.flatMap((item) => {
+    const entry = normalizeRuntimePluginEntry(item)
+    return entry ? [entry] : []
+  })
+}
+
+export async function fetchRuntimePlugins(
+  session: ManagementSessionInput,
+): Promise<PluginRuntimeEntry[]> {
+  const client = createManagementClient(session)
+  const response = await client.get<unknown>('/plugins')
+  return normalizeRuntimePluginsResponse(response.data)
 }
 
 export async function installPluginFromStore(

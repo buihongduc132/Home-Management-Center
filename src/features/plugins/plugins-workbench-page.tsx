@@ -1200,8 +1200,13 @@ export function PluginsWorkbenchPage() {
       summarizePluginDeployment(
         workbench.snapshot?.store.plugins ?? [],
         workbench.snapshot?.nodeReports,
+        workbench.snapshot?.runtimePlugins,
       ),
-    [workbench.snapshot?.nodeReports, workbench.snapshot?.store.plugins],
+    [
+      workbench.snapshot?.nodeReports,
+      workbench.snapshot?.runtimePlugins,
+      workbench.snapshot?.store.plugins,
+    ],
   )
   const installReports = installTarget ? getAllPluginReports(installTarget, workbench) : []
   const installIsOfficial = installTarget ? isOfficialPlugin(installTarget) : true
