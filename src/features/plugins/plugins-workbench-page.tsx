@@ -71,6 +71,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { summarizePluginDeployment } from '@/features/plugins/plugin-deployment-summary'
 import { PluginStoreAuthSheet } from '@/features/plugins/plugin-store-auth-sheet'
 import {
   type PluginStatusFilter,
@@ -1194,6 +1195,14 @@ export function PluginsWorkbenchPage() {
     () => (selectedPlugin ? getAllPluginReports(selectedPlugin, workbench) : []),
     [selectedPlugin, workbench],
   )
+  const deploymentSummaryMap = useMemo(
+    () =>
+      summarizePluginDeployment(
+        workbench.snapshot?.store.plugins ?? [],
+        workbench.snapshot?.nodeReports,
+      ),
+    [workbench.snapshot?.nodeReports, workbench.snapshot?.store.plugins],
+  )
   const installReports = installTarget ? getAllPluginReports(installTarget, workbench) : []
   const installIsOfficial = installTarget ? isOfficialPlugin(installTarget) : true
   const installConfirmToken = installTarget ? getConfirmToken(installTarget) : ''
@@ -1614,6 +1623,15 @@ export function PluginsWorkbenchPage() {
                   const isInstalling = workbench.installingKey === rowKey
                   const rowReports = getAllPluginReports(plugin, workbench)
                   const rolloutBadge = getPluginRolloutBadge(plugin, rowReports)
+                  const deployment = deploymentSummaryMap.get(plugin.id)
+                  const workerTone: BadgeTone =
+                    deployment && deployment.workerTotal > 0
+                      ? deployment.workerLoaded === deployment.workerTotal
+                        ? 'success'
+                        : deployment.workerLoaded > 0
+                          ? 'warning'
+                          : 'neutral'
+                      : 'neutral'
                   const versionText =
                     plugin.installed && plugin.installedVersion
                       ? plugin.updateAvailable && plugin.version
@@ -1672,6 +1690,13 @@ export function PluginsWorkbenchPage() {
                               ? t('pluginPage.badges.effective')
                               : t('pluginPage.badges.inactive')}
                           </StatusBadge>
+                          {deployment ? (
+                            <StatusBadge tone={deployment.homeRegistered ? 'success' : 'neutral'}>
+                              {deployment.homeRegistered
+                                ? t('pluginPage.badges.registered')
+                                : t('pluginPage.badges.notRegistered')}
+                            </StatusBadge>
+                          ) : null}
                         </div>
                       </TableCell>
                       {showSecondary ? (
@@ -1697,9 +1722,18 @@ export function PluginsWorkbenchPage() {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <StatusBadge tone={rolloutBadge.tone}>
-                              {t(rolloutBadge.labelKey)}
-                            </StatusBadge>
+                            <div className="flex flex-wrap gap-1.5">
+                              <StatusBadge tone={rolloutBadge.tone}>
+                                {t(rolloutBadge.labelKey)}
+                              </StatusBadge>
+                              {deployment ? (
+                                <StatusBadge tone={workerTone}>
+                                  {t('pluginPage.badges.workerLoaded', {
+                                    ratio: deployment.workerBadge,
+                                  })}
+                                </StatusBadge>
+                              ) : null}
+                            </div>
                           </TableCell>
                         </>
                       ) : null}

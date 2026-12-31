@@ -285,6 +285,7 @@ export const zhTW = {
     navigation: {
       dashboard: '儀表板',
       upstream: '上游資源',
+      quota: '配額時間線',
       accessKeys: '金鑰管理',
       users: '使用者與存取',
       billing: '財務與報表',
@@ -305,6 +306,7 @@ export const zhTW = {
     navigationMeta: {
       dashboard: '執行總覽',
       upstream: '帳號憑證與模型供應商',
+      quota: '憑證配額視窗與重置倒數',
       accessKeys: '用戶端存取控制',
       users: '使用者與存取',
       billing: '計費與報表',
@@ -6413,6 +6415,7 @@ export const zhTW = {
         notConfigured: '未設定',
         registered: '已註冊',
         notRegistered: '未註冊',
+        workerLoaded: '節點 {{ratio}}',
         effective: '已生效',
         inactive: '未生效',
         authMayBeRequired: '可能需要認證',
@@ -6500,6 +6503,45 @@ export const zhTW = {
         globalDisabled: '全域外掛已停用，因此已安裝外掛暫未啟用。',
         reportPending: '外掛設定已變更，但節點回報狀態仍在等待。',
         deletePending: '刪除任務已建立，但節點回報尚未完全收斂。',
+      },
+    },
+    quotaTimelinePage: {
+      header: {
+        title: '配額時間線',
+        description: '依供應商分組顯示快取的配額視窗與重置時間。',
+      },
+      actions: {
+        refresh: '重新整理',
+      },
+      filters: {
+        search: '篩選憑證或供應商',
+      },
+      provider: {
+        count: '{{count}} 個憑證',
+      },
+      resetIn: '{{countdown}} 後重置',
+      status: {
+        healthy: '正常',
+        low: '偏低',
+        exhausted: '已耗盡',
+        unknown: '未知',
+        unsupported: '不支援',
+        error: '錯誤',
+      },
+      disconnected: {
+        title: '連線 Home 以檢視配額時間線',
+        description: '使用管理金鑰連線後載入快取的憑證配額快照。',
+        action: '連線',
+      },
+      error: {
+        title: '載入配額時間線失敗',
+        description: '無法從管理介面讀取快取的配額快照。',
+      },
+      empty: {
+        title: '尚無配額快照',
+        description: '目前還沒有憑證包含快取的配額資料。',
+        noMatchesTitle: '沒有符合的憑證',
+        noMatchesDescription: '請嘗試調整篩選條件。',
       },
     },
   },

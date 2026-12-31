@@ -285,6 +285,7 @@ export const zhCN = {
     navigation: {
       dashboard: '仪表盘',
       upstream: '上游资源',
+      quota: '配额时间线',
       accessKeys: '密钥管理',
       users: '用户与访问',
       billing: '财务与报表',
@@ -305,6 +306,7 @@ export const zhCN = {
     navigationMeta: {
       dashboard: '运行总览',
       upstream: '账号凭证与模型供应商',
+      quota: '凭证配额窗口与重置倒计时',
       accessKeys: '客户端访问控制',
       users: '用户与访问',
       billing: '计费与报表',
@@ -6407,6 +6409,7 @@ export const zhCN = {
         notConfigured: '未配置',
         registered: '已注册',
         notRegistered: '未注册',
+        workerLoaded: '节点 {{ratio}}',
         effective: '已生效',
         inactive: '未生效',
         authMayBeRequired: '可能需要认证',
@@ -6494,6 +6497,45 @@ export const zhCN = {
         globalDisabled: '全局插件已禁用，因此已安装插件暂未激活。',
         reportPending: '插件配置已变更，但节点回报状态仍在等待。',
         deletePending: '删除任务已创建，但节点回报尚未完全收敛。',
+      },
+    },
+    quotaTimelinePage: {
+      header: {
+        title: '配额时间线',
+        description: '按供应商分组展示缓存的配额窗口与重置时间。',
+      },
+      actions: {
+        refresh: '刷新',
+      },
+      filters: {
+        search: '筛选凭证或供应商',
+      },
+      provider: {
+        count: '{{count}} 个凭证',
+      },
+      resetIn: '{{countdown}} 后重置',
+      status: {
+        healthy: '正常',
+        low: '偏低',
+        exhausted: '已耗尽',
+        unknown: '未知',
+        unsupported: '不支持',
+        error: '错误',
+      },
+      disconnected: {
+        title: '连接 Home 以查看配额时间线',
+        description: '使用管理密钥连接后加载缓存的凭证配额快照。',
+        action: '连接',
+      },
+      error: {
+        title: '加载配额时间线失败',
+        description: '无法从管理接口读取缓存的配额快照。',
+      },
+      empty: {
+        title: '暂无配额快照',
+        description: '当前还没有凭证包含缓存的配额数据。',
+        noMatchesTitle: '没有匹配的凭证',
+        noMatchesDescription: '请尝试调整筛选条件。',
       },
     },
   },

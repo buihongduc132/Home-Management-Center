@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UserWorkspaceRouteImport } from './routes/user.workspace'
 import { Route as UserVerifyEmailRouteImport } from './routes/user.verify-email'
@@ -35,6 +36,11 @@ import { Route as AdminBillingRouteImport } from './routes/admin.billing'
 import { Route as AdminAccessKeysRouteImport } from './routes/admin.access-keys'
 import { Route as AdminSessionsSessionIdRouteImport } from './routes/admin.sessions.$sessionId'
 
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -163,6 +169,7 @@ const AdminSessionsSessionIdRoute = AdminSessionsSessionIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/admin/access-keys': typeof AdminAccessKeysRoute
   '/admin/billing': typeof AdminBillingRoute
   '/admin/config': typeof AdminConfigRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/admin/access-keys': typeof AdminAccessKeysRoute
   '/admin/billing': typeof AdminBillingRoute
   '/admin/config': typeof AdminConfigRoute
@@ -218,6 +226,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/admin/access-keys': typeof AdminAccessKeysRoute
   '/admin/billing': typeof AdminBillingRoute
   '/admin/config': typeof AdminConfigRoute
@@ -247,6 +256,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/login'
     | '/admin/access-keys'
     | '/admin/billing'
     | '/admin/config'
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/login'
     | '/admin/access-keys'
     | '/admin/billing'
     | '/admin/config'
@@ -301,6 +312,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/login'
     | '/admin/access-keys'
     | '/admin/billing'
     | '/admin/config'
@@ -329,6 +341,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LoginRoute: typeof LoginRoute
   AdminAccessKeysRoute: typeof AdminAccessKeysRoute
   AdminBillingRoute: typeof AdminBillingRoute
   AdminConfigRoute: typeof AdminConfigRoute
@@ -357,6 +370,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -537,6 +557,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LoginRoute: LoginRoute,
   AdminAccessKeysRoute: AdminAccessKeysRoute,
   AdminBillingRoute: AdminBillingRoute,
   AdminConfigRoute: AdminConfigRoute,

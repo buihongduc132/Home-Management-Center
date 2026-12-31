@@ -1,13 +1,15 @@
-import { Navigate, createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
+
+import { QuotaTimelinePage } from '@/features/quota/quota-timeline-page'
 
 export const Route = createFileRoute('/admin/quota')({
-  component: QuotaRedirect,
+  component: QuotaTimelineRoute,
   validateSearch: (search: Record<string, unknown>) => ({
     q: typeof search.q === 'string' && search.q.trim() ? search.q.trim() : undefined,
   }),
 })
 
-function QuotaRedirect() {
+function QuotaTimelineRoute() {
   const search = Route.useSearch()
-  return <Navigate to="/admin/upstream" search={{ tab: 'accounts', q: search.q }} replace />
+  return <QuotaTimelinePage initialSearch={search.q} />
 }

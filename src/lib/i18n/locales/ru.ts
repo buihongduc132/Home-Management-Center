@@ -294,6 +294,7 @@ export const ru = {
     navigation: {
       dashboard: 'Панель',
       upstream: 'Апстримы',
+      quota: 'Шкала квот',
       accessKeys: 'Управление ключами',
       users: 'Пользователи и доступ',
       billing: 'Финансы и отчеты',
@@ -314,6 +315,7 @@ export const ru = {
     navigationMeta: {
       dashboard: 'Обзор runtime',
       upstream: 'Учётные данные и поставщики моделей',
+      quota: 'Окна квот учётных данных и сброс',
       accessKeys: 'Контроль клиентского доступа',
       users: 'Пользователи и доступ',
       billing: 'Биллинг и отчеты',
@@ -6769,6 +6771,7 @@ export const ru = {
         notConfigured: 'Не настроен',
         registered: 'Зарегистрирован',
         notRegistered: 'Не зарегистрирован',
+        workerLoaded: 'Узлы {{ratio}}',
         effective: 'Effective',
         inactive: 'Неактивен',
         authMayBeRequired: 'Может требовать вход',
@@ -6866,6 +6869,45 @@ export const ru = {
           'Плагины глобально отключены, поэтому установленный плагин пока не активен.',
         reportPending: 'Конфигурация плагина изменилась, но статус отчета узла еще ожидается.',
         deletePending: 'Delete task создана, но отчеты узлов еще не полностью сошлись.',
+      },
+    },
+    quotaTimelinePage: {
+      header: {
+        title: 'Шкала квот',
+        description: 'Кэшированные окна квот и время сброса по поставщикам.',
+      },
+      actions: {
+        refresh: 'Обновить',
+      },
+      filters: {
+        search: 'Фильтр учётных данных или поставщиков',
+      },
+      provider: {
+        count: '{{count}} учётных данных',
+      },
+      resetIn: 'Сброс через {{countdown}}.',
+      status: {
+        healthy: 'В норме',
+        low: 'Мало',
+        exhausted: 'Исчерпано',
+        unknown: 'Неизвестно',
+        unsupported: 'Не поддерживается',
+        error: 'Ошибка',
+      },
+      disconnected: {
+        title: 'Подключитесь к Home для просмотра шкалы квот',
+        description: 'Подключитесь с ключом управления, чтобы загрузить кэшированные снимки квот.',
+        action: 'Подключиться',
+      },
+      error: {
+        title: 'Не удалось загрузить шкалу квот',
+        description: 'Не удалось прочитать кэшированные снимки квот из Management API.',
+      },
+      empty: {
+        title: 'Нет снимков квот',
+        description: 'Пока нет учётных данных с кэшированными данными о квотах.',
+        noMatchesTitle: 'Нет совпадений',
+        noMatchesDescription: 'Попробуйте изменить фильтр поиска.',
       },
     },
   },

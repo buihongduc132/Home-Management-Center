@@ -54,6 +54,10 @@ const PluginsWorkbenchPage = lazyRouteComponent(
   () => import('@/features/plugins/plugins-workbench-page'),
   'PluginsWorkbenchPage',
 )
+const QuotaTimelinePage = lazyRouteComponent(
+  () => import('@/features/quota/quota-timeline-page'),
+  'QuotaTimelinePage',
+)
 const SystemNodesWorkbenchPage = lazyRouteComponent(
   () => import('@/features/system-nodes/system-nodes-workbench-page'),
   'SystemNodesWorkbenchPage',
@@ -96,6 +100,12 @@ const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
   component: () => <Navigate to="/admin/dashboard" replace />,
+})
+
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  component: () => <Navigate to="/admin/connect" replace />,
 })
 
 const connectRoute = createRoute({
@@ -178,12 +188,17 @@ const quotaRoute = createRoute({
   validateSearch: (search: Record<string, unknown>) => ({
     q: typeof search.q === 'string' && search.q.trim() ? search.q.trim() : undefined,
   }),
-  component: ManagementQuotaRedirect,
+  loader: () => import('@/features/quota/quota-timeline-page'),
+  component: ManagementQuotaPage,
 })
 
-function ManagementQuotaRedirect() {
+function ManagementQuotaPage() {
   const search = quotaRoute.useSearch()
-  return <Navigate to="/admin/upstream" search={{ tab: 'accounts', q: search.q }} replace />
+  return (
+    <Suspense fallback={<RoutePending />}>
+      <QuotaTimelinePage initialSearch={search.q} />
+    </Suspense>
+  )
 }
 
 const accessKeysRoute = createRoute({
@@ -291,6 +306,7 @@ const systemNodesRoute = createRoute({
 
 export const managementRouteTree = rootRoute.addChildren([
   indexRoute,
+  loginRoute,
   connectRoute,
   dashboardRoute,
   upstreamRoute,

@@ -1,6 +1,7 @@
 import {
   Activity,
   BarChart3,
+  Clock,
   FileText,
   Gauge,
   KeyRound,
@@ -18,6 +19,7 @@ type NavigationGroupId = 'operate' | 'gateway' | 'finance' | 'observe' | 'contro
 type NavigationRoute =
   | '/admin/dashboard'
   | '/admin/upstream'
+  | '/admin/quota'
   | '/admin/access-keys'
   | '/admin/users'
   | '/admin/billing'
@@ -82,6 +84,12 @@ export const navigationGroups: NavigationGroup[] = [
     id: 'observe',
     labelKey: 'navigationGroups.observe',
     items: [
+      {
+        to: '/admin/quota',
+        labelKey: 'navigation.quota',
+        metaKey: 'navigationMeta.quota',
+        icon: Clock,
+      },
       {
         to: '/admin/usage',
         labelKey: 'navigation.usage',

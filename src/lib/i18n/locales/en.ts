@@ -292,6 +292,7 @@ export const en = {
     navigation: {
       dashboard: 'Dashboard',
       upstream: 'Upstream',
+      quota: 'Quota Timeline',
       accessKeys: 'Access keys',
       users: 'Users & Access',
       billing: 'Billing & Reports',
@@ -312,6 +313,7 @@ export const en = {
     navigationMeta: {
       dashboard: 'Runtime overview',
       upstream: 'Credentials and model providers',
+      quota: 'Credential quota windows and resets',
       accessKeys: 'Client access control',
       users: 'Users and access',
       billing: 'Billing and reports',
@@ -6720,6 +6722,7 @@ export const en = {
         notConfigured: 'Not configured',
         registered: 'Registered',
         notRegistered: 'Not registered',
+        workerLoaded: 'Workers {{ratio}}',
         effective: 'Effective',
         inactive: 'Inactive',
         authMayBeRequired: 'May require auth',
@@ -6817,6 +6820,45 @@ export const en = {
         globalDisabled: 'Plugins are globally disabled, so the installed plugin is not active yet.',
         reportPending: 'Plugin config changed, but node report status is still pending.',
         deletePending: 'Delete task was created, but node reports have not fully converged yet.',
+      },
+    },
+    quotaTimelinePage: {
+      header: {
+        title: 'Quota Timeline',
+        description: 'Cached quota windows and reset schedules grouped by provider.',
+      },
+      actions: {
+        refresh: 'Refresh',
+      },
+      filters: {
+        search: 'Filter credentials or providers',
+      },
+      provider: {
+        count: '{{count}} credentials',
+      },
+      resetIn: 'Resets in {{countdown}}.',
+      status: {
+        healthy: 'Healthy',
+        low: 'Low',
+        exhausted: 'Exhausted',
+        unknown: 'Unknown',
+        unsupported: 'Unsupported',
+        error: 'Error',
+      },
+      disconnected: {
+        title: 'Connect to Home to view quota timeline',
+        description: 'Connect with a management key to load cached credential quota snapshots.',
+        action: 'Connect',
+      },
+      error: {
+        title: 'Failed to load quota timeline',
+        description: 'Unable to read cached quota snapshots from the management API.',
+      },
+      empty: {
+        title: 'No quota snapshots available',
+        description: 'No credentials have cached quota data yet.',
+        noMatchesTitle: 'No matching credentials',
+        noMatchesDescription: 'Try adjusting the search filter.',
       },
     },
   },
