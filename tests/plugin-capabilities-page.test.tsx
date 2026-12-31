@@ -32,12 +32,18 @@ const domGlobals = {
   Element: browser.Element,
   Node: browser.Node,
   NodeFilter: browser.NodeFilter,
+  DocumentFragment: browser.DocumentFragment,
+  HTMLInputElement: browser.HTMLInputElement,
+  HTMLTextAreaElement: browser.HTMLTextAreaElement,
+  HTMLButtonElement: browser.HTMLButtonElement,
   MutationObserver: browser.MutationObserver,
   ResizeObserver: browser.ResizeObserver,
   IntersectionObserver: browser.IntersectionObserver,
   CustomEvent: browser.CustomEvent,
   Event: browser.Event,
   getComputedStyle: browser.getComputedStyle.bind(browser),
+  requestAnimationFrame: browser.requestAnimationFrame.bind(browser),
+  cancelAnimationFrame: browser.cancelAnimationFrame.bind(browser),
 }
 const originalGlobals = new Map(
   Object.keys(domGlobals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]),
